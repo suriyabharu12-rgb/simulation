@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuakeNet AI Live Simulator</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #050b18;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      background: #06264a;
+      border-bottom: 3px solid #00eaff;
+    }
+
+    h1 {
+      color: #00eaff;
+      margin: 0;
+      font-size: 38px;
+    }
+
+    .live-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 16px;
+      background: red;
+      border-radius: 20px;
+      font-weight: bold;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.4; }
+    }
+
+    .alert-banner {
+      display: none;
+      background: red;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 24px;
+      font-weight: bold;
+      animation: blink 0.5s infinite;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background: #0d1b2a;
+      border: 1px solid #00eaff;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 15px rgba(0,234,255,0.3);
+    }
+
+    h2 {
+      color: #00eaff;
+    }
+
+    .value {
+      font-size: 28px;
+      margin: 12px 0;
+    }
+
+    .status {
+      font-size: 34px;
+      font-weight: bold;
+      text-align: center;
+      padding: 25px;
+      border-radius: 12px;
+    }
+
+    .safe { background: green; }
+    .warning { background: orange; color: black; }
+    .danger { background: red; animation: blink 0.5s infinite; }
+
+    button {
+      padding: 12px 18px;
+      margin: 8px;
+      border: none;
+      border-radius: 10px;
+      background: #00eaff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .log-box {
+      background: black;
+      color: #00ff99;
+      padding: 15px;
+      height: 230px;
+      overflow-y: auto;
+      font-family: monospace;
+      border-radius: 10px;
+    }
+
+    .full {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+
+<body>
+
+<header id="mainHeader">
+  <h1>QuakeNet AI</h1>
+  <p>Live Embedded Seismic Intelligence & Emergency Communication Simulator</p>
+  <div class="live-badge">● LIVE SENSOR STREAM</div>
+</header>
+
+<div id="alertBanner" class="alert-banner">
+  ⚠️ CRITICAL EARTHQUAKE DETECTED — EMERGENCY BROADCAST ACTIVE ⚠️
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Live MPU6050 Sensor Data</h2>
+
+    <div class="value">X-Axis: <span id="xVal">0</span></div>
+    <div class="value">Y-Axis: <span id="yVal">0</span></div>
+    <div class="value">Z-Axis: <span id="zVal">0</span></div>
+    <div class="value">Seismic Index: <span id="seismicVal">0</span></div>
+
+    <button onclick="normalMode()">Normal</button>
+    <button onclick="tremorMode()">Mild Tremor</button>
+    <button onclick="quakeMode()">Critical Earthquake</button>
+    <button onclick="autoMode()">Auto Live Mode</button>
+  </div>
+
+  <div class="card">
+    <h2>AI Threat Classification</h2>
+    <div id="statusBox" class="status safe">SAFE</div>
+
+    <h2>Node Status</h2>
+    <p><b>Node ID:</b> QN-01</p>
+    <p><b>Processor:</b> ESP32 Edge Node</p>
+    <p><b>Network:</b> <span id="network">Standby</span></p>
+    <p><b>Alert:</b> <span id="alert">Inactive</span></p>
+  </div>
+
+  <div class="card full">
+    <h2>Emergency Communication Console</h2>
+    <div id="logs" class="log-box"></div>
+  </div>
+
+</div>
+
+<script>
+  let x = 0;
+  let y = 0;
+  let z = 0;
+
+  const xVal = document.getElementById("xVal");
+  const yVal = document.getElementById("yVal");
+  const zVal = document.getElementById("zVal");
+  const seismicVal = document.getElementById("seismicVal");
+
+  const statusBox = document.getElementById("statusBox");
+  const alertBanner = document.getElementById("alertBanner");
+  const network = document.getElementById("network");
+  const alertText = document.getElementById("alert");
+  const logs = document.getElementById("logs");
+
+  function addLog(msg) {
+    let time = new Date().toLocaleTimeString();
+    logs.innerHTML += `[${time}] ${msg}<br>`;
+    logs.scrollTop = logs.scrollHeight;
+  }
+
+  function updateDisplay() {
+
+    let seismic = Math.abs(x) + Math.abs(y) + Math.abs(z);
+
+    xVal.innerText = x.toFixed(2);
+    yVal.innerText = y.toFixed(2);
+    zVal.innerText = z.toFixed(2);
+
+    seismicVal.innerText = seismic.toFixed(2);
+
+    statusBox.className = "status";
+
+    if (seismic < 15) {
+
+      statusBox.innerText = "SAFE";
+      statusBox.classList.add("safe");
+
+      alertBanner.style.display = "none";
+
+      network.innerText = "Standby";
+      alertText.innerText = "Inactive";
+
+    }
+
+    else if (seismic < 35) {
+
+      statusBox.innerText = "MILD TREMOR";
+      statusBox.classList.add("warning");
+
+      alertBanner.style.display = "none";
+
+      network.innerText = "Monitoring";
+      alertText.innerText = "Warning Mode";
+
+      addLog("Mild seismic activity detected.");
+
+    }
+
+    else {
+
+      statusBox.innerText = "CRITICAL EARTHQUAKE";
+      statusBox.classList.add("danger");
+
+      alertBanner.style.display = "block";
+
+      network.innerText = "Emergency Broadcast Active";
+      alertText.innerText = "Siren + Alert Active";
+
+      addLog("CRITICAL EARTHQUAKE DETECTED.");
+      addLog("Broadcasting emergency seismic alert.");
+      addLog("Node QN-01 transmitting disaster packet.");
+
+      beep();
+    }
+  }
+
+  function beep() {
+    const audio = new(window.AudioContext || window.webkitAudioContext)();
+    const osc = audio.createOscillator();
+
+    osc.frequency.value = 900;
+
+    osc.connect(audio.destination);
+
+    osc.start();
+    osc.stop(audio.currentTime + 0.12);
+  }
+
+  if (window.DeviceMotionEvent) {
+
+    addLog("Device motion sensor connected.");
+
+    window.addEventListener("devicemotion", function(event) {
+
+      x = event.accelerationIncludingGravity.x || 0;
+      y = event.accelerationIncludingGravity.y || 0;
+      z = event.accelerationIncludingGravity.z || 0;
+
+      updateDisplay();
+
+    });
+
+  }
+
+  else {
+
+    addLog("Motion sensor not available on this device.");
+
+  }
+
+  addLog("QuakeNet AI initialized.");
+  addLog("Embedded seismic node active.");
+</script>
+
+</body>
+</html>
+
+
